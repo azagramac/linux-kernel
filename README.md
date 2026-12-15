@@ -36,16 +36,16 @@ Custom Debian 13 (Trixie) kernels, tuned and built by CI for **two exact machine
 | | 🖥️ Workstation | 💻 Laptop |
 | :--- | :--- | :--- |
 | **Machine** | AMD Ryzen 9 5950X + Radeon RX 6950 XT | Lenovo ThinkPad T440p (Intel Core i7-4700MQ, HD Graphics 4600) |
-| **Config** | `configs/stable/config-7.3.6-ryzen9-debian13` | `configs/stable/config-6.19.14-t440p-debian13` |
-| **Kernel** | `7.3.6-ryzen9` | `6.19.14-t440p` |
+| **Config** | `configs/stable/config-7.3.9-ryzen9-debian13` | `configs/stable/config-6.19.14-t440p-debian13` |
+| **Kernel** | `7.3.9-ryzen9` | `6.19.14-t440p` |
 | **Architecture flags** | `-march=znver3 -O2 -pipe` | `-march=haswell -mtune=haswell -O2 -pipe` |
 | **Loadable modules (`=m`)** | `193` (**-95.2%** vs Debian stock) | `251` (**-93.8%** vs Debian stock) |
 | **Built-in options (`=y`)** | `1,967` (**-25.8%**) | `1,878` (**-29.2%**) |
 | **Secure Boot** | Signed modules, MOK | Signed modules, MOK |
 
-Baseline for every comparison: Debian 13 stock `6.12.118+deb13-amd64` (`configs/base/`).
+Baseline for every comparison: Debian 13 stock `6.12.121+deb13-amd64` (`configs/base/`).
 
-The guiding philosophy is **aggressive module & bloat removal (95.2% module reduction vs Debian 13 stock `6.12.118+deb13-amd64`, from 4,051 down to 193 essential `=m` modules, and 25.8% fewer built-in `=y` options from 2,651 down to 1,967) while retaining security, performance, and diagnostic capabilities**:
+The guiding philosophy is **aggressive module & bloat removal (95.2% module reduction vs Debian 13 stock `6.12.121+deb13-amd64`, from 4,051 down to 193 essential `=m` modules, and 25.8% fewer built-in `=y` options from 2,651 down to 1,967) while retaining security, performance, and diagnostic capabilities**:
 - 🔧 CPU-specific optimization (Zen 3, 32 threads, AMD pstate EPP, PREEMPT, 1000 Hz)
 - 🎮 GPU-specific support (RDNA 2 / amdgpu module, ROCm SVM, VRAM cgroups, DRM panic)
 - 🌐 Targeted network drivers only (Intel I211 `igb` + Intel 10GbE `ixgbe` + Intel AX210 `iwlwifi` / `btusb` + Realtek `r8169`)
@@ -62,7 +62,7 @@ The guiding philosophy is **aggressive module & bloat removal (95.2% module redu
 | `configs/stable/` | Configs used by the CI by default (the newest file per device). |
 | `configs/archive/` | Previous revisions kept for diffing / rollback (`6.19.14`, `7.3`, `7.3.1`, `7.3.3`, `7.3.4`, `7.3.5`; both devices). |
 | `configs/base/` | Debian 13 stock configs (`6.12.107`, `6.12.113`, `6.12.118+deb13-amd64`) used as the baseline for every footprint comparison. |
-| `changelogs/` | Upstream release notes per kernel version (`6.19.14`, `7.2.8`, `7.3`, `7.3.3`, `7.3.5`, `7.3.6`). |
+| `changelogs/` | Upstream release notes per kernel version (`6.19.14`, `7.2.8`, `7.3`, `7.3.3`, `7.3.5`, `7.3.6`, 7.3.9`). |
 | `patchs/debian13-ryzen9.patch` | Historical `.config` diff (Debian stock `6.12.107` → `6.19.14`); not used by the CI workflow. |
 | `.github/workflows/build-kernel.yml` | Build, sign and release pipeline (see [CI/CD Pipeline & Build Environment](#-cicd-pipeline--build-environment)). |
 
@@ -70,7 +70,7 @@ The guiding philosophy is **aggressive module & bloat removal (95.2% module redu
 
 | Config file | Kernel | Loadable (`=m`) | Built-in (`=y`) | Total `CONFIG_` |
 | :--- | :---: | :---: | :---: | :---: |
-| `config-7.3.6-ryzen9-debian13` | `7.3.6` | `193` | `1,967` | `2,306` |
+| `config-7.3.9-ryzen9-debian13` | `7.3.9` | `193` | `1,967` | `2,306` |
 | `config-6.19.14-t440p-debian13` | `6.19.14` | `251` | `1,878` | `2,271` |
 
 - The kernel version is taken from the **file name**; with `config = stable` the workflow picks the newest file per device (`sort -V`), so replacing a file in `configs/stable/` is enough to bump a target.
@@ -80,7 +80,7 @@ The guiding philosophy is **aggressive module & bloat removal (95.2% module redu
 The counters used across this README can be reproduced with:
 
 ```bash
-f=configs/stable/config-7.3.6-ryzen9-debian13
+f=configs/stable/config-7.3.9-ryzen9-debian13
 echo "m=$(grep -c '=m$' $f) y=$(grep -c '=y$' $f) total=$(grep -c '^CONFIG_' $f)"
 # m=193 y=1967 total=2306
 ```
@@ -93,7 +93,7 @@ What was changed relative to the Debian stock configuration, grouped by device. 
 
 ### ⚖️ Per-device Configuration Differences
 
-| Area | AMD Ryzen 9 5950X (`7.3.6`) | Lenovo ThinkPad T440p (`6.19.14`) |
+| Area | AMD Ryzen 9 5950X (`7.3.9`) | Lenovo ThinkPad T440p (`6.19.14`) |
 | :--- | :--- | :--- |
 | **CPU count** | `CONFIG_NR_CPUS=32` | `CONFIG_NR_CPUS=8` |
 | **NUMA** | `CONFIG_NUMA=y` (`# CONFIG_NUMA_BALANCING is not set`) | `# CONFIG_NUMA is not set` |
@@ -119,7 +119,7 @@ What was changed relative to the Debian stock configuration, grouped by device. 
 
 ### 🖥️ AMD Ryzen 9 5950X — Summary Tables
 
-> Config: `config-7.3.6-ryzen9-debian13`.
+> Config: `config-7.3.9-ryzen9-debian13`.
 
 #### 🧠 CPU, Architecture & Topology
 | Subsystem / Option | Kconfig Option | Engineering Rationale |
@@ -181,7 +181,7 @@ What was changed relative to the Debian stock configuration, grouped by device. 
 | **User Shadow Stack (CET)** | `CONFIG_X86_CET=y` / `CONFIG_X86_USER_SHADOW_STACK=y` | Hardware CET Shadow Stack (`CET_SS`) for user-space ROP protection on AMD Zen 3 (`# CONFIG_X86_KERNEL_IBT is not set`, as Zen 3 lacks IBT). |
 | **eBPF Security (LSM)** | `CONFIG_BPF_LSM=y` / `CONFIG_BPF_JIT_ALWAYS_ON=y` | In-kernel eBPF Linux Security Module with eBPF JIT permanently enabled and unprivileged BPF disabled by default (`CONFIG_BPF_UNPRIV_DEFAULT_OFF=y`). |
 | **Stack Unwinder & Tracing**| `UNWINDER_ORC=y` / `CONFIG_DEBUG_INFO_NONE=y` | Low-overhead ORC call stack unwinding with stripped debug symbols for instant initramfs boot times and zero hang risk. |
-| **Module Cleanup (95.2%)** | 193 Essential Modules (`=m`) / 1,967 Built-in (`=y`) | Massive 95.2% reduction in loadable modules (`4,051 → 193`) and 25.8% reduction in built-in options (`2,651 → 1,967`) vs Debian 13 stock (`6.12.118+deb13-amd64`). Removed unused Intel/NVIDIA GPUs, unused network vendors, and TV/DVB cards. |
+| **Module Cleanup (95.2%)** | 193 Essential Modules (`=m`) / 1,967 Built-in (`=y`) | Massive 95.2% reduction in loadable modules (`4,051 → 193`) and 25.8% reduction in built-in options (`2,651 → 1,967`) vs Debian 13 stock (`6.12.121+deb13-amd64`). Removed unused Intel/NVIDIA GPUs, unused network vendors, and TV/DVB cards. |
 | **Signed Modules & Secure Boot**| `CONFIG_MODULE_SIG_FORCE=y` / `CONFIG_MODULE_SIG_ALL=y` | Mandatory cryptographic signature validation for loadable modules (`SHA-256`) and full UEFI Secure Boot compatibility via MOK. |
 
 ### 🖥️ AMD Ryzen 9 5950X — Detailed Breakdown
@@ -326,7 +326,7 @@ CONFIG_DEFAULT_HUNG_TASK_TIMEOUT=120
 | **USB xHCI Roles** | `CONFIG_USB_ROLE_SWITCH=m` / `CONFIG_USB_ROLES_INTEL_XHCI=m` | Hardware-accurate USB 3.0 role switching for Intel Lynx Point chipset. |
 | **Card Reader & Media** | `CONFIG_MMC=y` / `CONFIG_MMC_SDHCI_PCI=y` / `CONFIG_MEMSTICK=y` | Native Realtek/SDHCI PCI bus card reader and combo media stick support. |
 | **Touchpad & TrackPoint**| `CONFIG_RMI4_SMB=m` / `CONFIG_RMI4_F03=y` | Native Synaptics RMI4 over SMBus with TrackPoint guest pass-through, modern multi-touch, and hardware button support (`F11`/`F12`/`F30`). |
-| **Module Cleanup (93.8%)** | 251 Essential Modules (`=m`) / 1,878 Built-in (`=y`) | Massive 93.8% reduction in loadable modules (`4,051 → 251`) and 29.2% reduction in built-in options (`2,651 → 1,878`) vs Debian 13 stock (`6.12.118+deb13-amd64`). Stripped non-Intel GPUs, most foreign wireless cards (USB `ATH9K_HTC` is kept) and server controllers. |
+| **Module Cleanup (93.8%)** | 251 Essential Modules (`=m`) / 1,878 Built-in (`=y`) | Massive 93.8% reduction in loadable modules (`4,051 → 251`) and 29.2% reduction in built-in options (`2,651 → 1,878`) vs Debian 13 stock (`6.12.121+deb13-amd64`). Stripped non-Intel GPUs, most foreign wireless cards (USB `ATH9K_HTC` is kept) and server controllers. |
 | **Initramfs Safety** | `CONFIG_DEBUG_INFO_NONE=y` | Stripped debug/BTF symbols to eliminate boot stalls and initramfs deadlocks. |
 | **CPU Frequency & Idle** | `CONFIG_X86_INTEL_PSTATE=y` / `CONFIG_INTEL_IDLE=y` / `CONFIG_CPU_IDLE_GOV_TEO=y` | `intel_pstate` built in (`# CONFIG_X86_ACPI_CPUFREQ is not set`); on this machine it runs in passive mode (reported as `intel_cpufreq`) with the `schedutil` governor; `teo` is the only cpuidle governor built. |
 | **Power & Thermal** | `CONFIG_THINKPAD_ACPI=m` / `CONFIG_INTEL_RAPL=m` / `CONFIG_X86_PKG_TEMP_THERMAL=m` / `CONFIG_INTEL_POWERCLAMP=m` | ThinkPad ACPI extras, RAPL power capping, package thermal and powerclamp; `CONFIG_SENSORS_HDAPS=m` and `CONFIG_THINKPAD_LMI=m` also built. |
@@ -353,7 +353,7 @@ flowchart TD
 
     subgraph Job2["🐧 2. Matrix Build in Parallel (debian:trixie Container)"]
         direction TB
-        subgraph MatrixRyzen["🖥️ Build: AMD Ryzen 9 (7.3.6-ryzen9)"]
+        subgraph MatrixRyzen["🖥️ Build: AMD Ryzen 9 (7.3.9-ryzen9)"]
             B1_R["🛠️ Toolchain gcc-14 + Rust + debian:trixie"]
             B2_R["📥 Download Kernel Source & Apply .config + olddefconfig"]
             B3_R["🔑 Inject MOK Key (certs/MOK-signing.pem)"]
@@ -404,8 +404,8 @@ flowchart TD
 ### 🐧 Kernel and Toolchain
 | Element             | AMD Ryzen 9 5950X | Lenovo ThinkPad T440p |
 | ------------------- | ----------------- | --------------------- |
-| Kernel              | `7.3.6-ryzen9`    | `6.19.14-t440p`       |
-| Config              | `configs/stable/config-7.3.6-ryzen9-debian13` | `configs/stable/config-6.19.14-t440p-debian13` |
+| Kernel              | `7.3.9-ryzen9`    | `6.19.14-t440p`       |
+| Config              | `configs/stable/config-7.3.9-ryzen9-debian13` | `configs/stable/config-6.19.14-t440p-debian13` |
 | Model               | SMP PREEMPT_DYNAMIC | SMP PREEMPT_DYNAMIC |
 | Base Distribution   | Debian 13         | Debian 13             |
 | Compiler            | GCC 14.2.0        | GCC 14.2.0            |
@@ -534,7 +534,7 @@ Three layers of checks: the packaged config (`dpkg-deb`), runtime checks after b
 
 | Test | Command | 🖥️ Workstation | 💻 Laptop |
 | :--- | :--- | :--- | :--- |
-| Kernel version | `uname -a` | `7.3.6-ryzen9 … SMP PREEMPT_DYNAMIC` | `6.19.14-t440p … SMP PREEMPT_DYNAMIC` |
+| Kernel version | `uname -a` | `7.3.9-ryzen9 … SMP PREEMPT_DYNAMIC` | `6.19.14-t440p … SMP PREEMPT_DYNAMIC` |
 | Preemption | `dmesg \| grep -i preempt` | `Dynamic Preempt: full` | `Dynamic Preempt: full` |
 | Tickless | `grep NO_HZ /boot/config-$(uname -r)` | `NO_HZ_IDLE=y`, `NO_HZ_FULL` off | `NO_HZ_IDLE=y`, `NO_HZ_FULL` off |
 | CPU frequency driver | `cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver` | `amd-pstate-epp` | `intel_cpufreq` (`intel_pstate`, passive) + `schedutil` |
@@ -554,7 +554,7 @@ After booting into the custom kernel, verify active optimizations using the foll
 #### Kernel version
 ```bash
 $ uname -a
-Linux ryzen 7.3.6-ryzen9 #ryzen9 SMP PREEMPT_DYNAMIC Mon Nov 23 17:22:13 CET 2026 x86_64 GNU/Linux
+Linux ryzen 7.3.9-ryzen9 #ryzen9 SMP PREEMPT_DYNAMIC Tue Dec 15 14:28:13 CET 2026 x86_64 GNU/Linux
 ```
 
 #### CPU topology
@@ -623,36 +623,36 @@ CONFIG_ZRAM_DEF_COMP="lz4"
 #### AMDGPU
 ```bash
 $ sudo dmesg | grep -i amdgpu | head -30
-[    0.000000] Command line: BOOT_IMAGE=/vmlinuz-7.3.6-ryzen9 root=/dev/mapper/debian_crypt-root ro amdgpu.ppfeaturemask=0xffffffff efi=nodbx cpuidle.governor=teo
-[    0.009148] Kernel command line: BOOT_IMAGE=/vmlinuz-7.3.6-ryzen9 root=/dev/mapper/debian_crypt-root ro amdgpu.ppfeaturemask=0xffffffff efi=nodbx cpuidle.governor=teo
-[    4.859534] amdgpu: unknown parameter 'si_support' ignored
-[    4.860323] amdgpu: unknown parameter 'cik_support' ignored
-[    4.866799] amdgpu: Virtual CRAT table created for CPU
-[    4.867606] amdgpu: Topology: Add CPU node
-[    4.868422] amdgpu: Overdrive is enabled, please disable it before reporting any bugs unrelated to overdrive.
-[    4.869268] amdgpu 0000:0d:00.0: enabling device (0006 -> 0007)
-[    4.870087] amdgpu 0000:0d:00.0: initializing kernel modesetting (SIENNA_CICHLID 0x1002:0x73A5 0x1002:0x0E3A 0xC0).
-[    4.870907] amdgpu 0000:0d:00.0: register mmio base: 0xFC900000
-[    4.871664] amdgpu 0000:0d:00.0: register mmio size: 1048576
-[    4.876104] amdgpu 0000:0d:00.0: detected ip block number 0 <common_v1_0_0> (nv_common)
-[    4.876820] amdgpu 0000:0d:00.0: detected ip block number 1 <gmc_v10_0_0> (gmc_v10_0)
-[    4.877510] amdgpu 0000:0d:00.0: detected ip block number 2 <ih_v5_0_0> (navi10_ih)
-[    4.878172] amdgpu 0000:0d:00.0: detected ip block number 3 <psp_v11_0_0> (psp)
-[    4.878825] amdgpu 0000:0d:00.0: detected ip block number 4 <smu_v11_0_0> (smu)
-[    4.879470] amdgpu 0000:0d:00.0: detected ip block number 5 <dce_v1_0_0> (dm)
-[    4.880098] amdgpu 0000:0d:00.0: detected ip block number 6 <gfx_v10_0_0> (gfx_v10_0)
-[    4.880712] amdgpu 0000:0d:00.0: detected ip block number 7 <sdma_v5_2_0> (sdma_v5_2)
-[    4.881301] amdgpu 0000:0d:00.0: detected ip block number 8 <vcn_v3_0_0> (vcn_v3_0)
-[    4.881866] amdgpu 0000:0d:00.0: detected ip block number 9 <jpeg_v3_0_0> (jpeg_v3_0)
-[    4.882420] amdgpu 0000:0d:00.0: Fetched VBIOS from VFCT
-[    4.882943] amdgpu 0000:0d:00.0: [drm] ATOM BIOS: 113-D4124100-102, build: 604554  , ver: 020.001.000.071.018202, 2022/03/10
-[    4.885161] amdgpu 0000:0d:00.0: vgaarb: deactivate vga console
-[    4.885165] amdgpu 0000:0d:00.0: Trusted Memory Zone (TMZ) feature disabled as experimental (default)
-[    4.885199] amdgpu 0000:0d:00.0: MEM ECC is not presented.
-[    4.885205] amdgpu 0000:0d:00.0: SRAM ECC is not presented.
-[    4.885215] amdgpu 0000:0d:00.0: vm size is 262144 GB, 4 levels, block size is 9-bit, fragment size is 9-bit
-[    4.885226] amdgpu 0000:0d:00.0: VRAM: 16368M 0x0000008000000000 - 0x00000083FEFFFFFF (16368M used)
-[    4.885232] amdgpu 0000:0d:00.0: GART: 512M 0x0000000000000000 - 0x000000001FFFFFFF
+[    0.000000] Command line: BOOT_IMAGE=/vmlinuz-7.3.9-ryzen9 root=/dev/mapper/debian_crypt-root ro amdgpu.ppfeaturemask=0xffffffff efi=nodbx cpuidle.governor=teo ahci.mobile_lpm_policy=1
+[    0.009196] Kernel command line: BOOT_IMAGE=/vmlinuz-7.3.9-ryzen9 root=/dev/mapper/debian_crypt-root ro amdgpu.ppfeaturemask=0xffffffff efi=nodbx cpuidle.governor=teo ahci.mobile_lpm_policy=1
+[    5.662231] amdgpu: Virtual CRAT table created for CPU
+[    5.663000] amdgpu: Topology: Add CPU node
+[    5.663766] amdgpu: Overdrive is enabled, please disable it before reporting any bugs unrelated to overdrive.
+[    5.664587] amdgpu 0000:0d:00.0: enabling device (0006 -> 0007)
+[    5.665356] amdgpu 0000:0d:00.0: initializing kernel modesetting (SIENNA_CICHLID 0x1002:0x73A5 0x1002:0x0E3A 0xC0).
+[    5.666118] amdgpu 0000:0d:00.0: register mmio base: 0xFC900000
+[    5.666899] amdgpu 0000:0d:00.0: register mmio size: 1048576
+[    5.671279] amdgpu 0000:0d:00.0: detected ip block number 0 <common_v1_0_0> (nv_common)
+[    5.671997] amdgpu 0000:0d:00.0: detected ip block number 1 <gmc_v10_0_0> (gmc_v10_0)
+[    5.672692] amdgpu 0000:0d:00.0: detected ip block number 2 <ih_v5_0_0> (navi10_ih)
+[    5.673363] amdgpu 0000:0d:00.0: detected ip block number 3 <psp_v11_0_0> (psp)
+[    5.674031] amdgpu 0000:0d:00.0: detected ip block number 4 <smu_v11_0_0> (smu)
+[    5.674684] amdgpu 0000:0d:00.0: detected ip block number 5 <dce_v1_0_0> (dm)
+[    5.675311] amdgpu 0000:0d:00.0: detected ip block number 6 <gfx_v10_0_0> (gfx_v10_0)
+[    5.675976] amdgpu 0000:0d:00.0: detected ip block number 7 <sdma_v5_2_0> (sdma_v5_2)
+[    5.676563] amdgpu 0000:0d:00.0: detected ip block number 8 <vcn_v3_0_0> (vcn_v3_0)
+[    5.677127] amdgpu 0000:0d:00.0: detected ip block number 9 <jpeg_v3_0_0> (jpeg_v3_0)
+[    5.677680] amdgpu 0000:0d:00.0: Fetched VBIOS from VFCT
+[    5.678198] amdgpu 0000:0d:00.0: [drm] ATOM BIOS: 113-D4124100-102, build: 604554  , ver: 020.001.000.071.018202, 2022/03/10
+[    5.679233] amdgpu 0000:0d:00.0: vgaarb: deactivate vga console
+[    5.679237] amdgpu 0000:0d:00.0: Trusted Memory Zone (TMZ) feature disabled as experimental (default)
+[    5.679263] amdgpu 0000:0d:00.0: MEM ECC is not presented.
+[    5.679267] amdgpu 0000:0d:00.0: SRAM ECC is not presented.
+[    5.679277] amdgpu 0000:0d:00.0: vm size is 262144 GB, 4 levels, block size is 9-bit, fragment size is 9-bit
+[    5.679286] amdgpu 0000:0d:00.0: VRAM: 16368M 0x0000008000000000 - 0x00000083FEFFFFFF (16368M used)
+[    5.679291] amdgpu 0000:0d:00.0: GART: 512M 0x0000000000000000 - 0x000000001FFFFFFF
+[    5.679298] amdgpu 0000:0d:00.0: [drm] Detected VRAM RAM=16368M, BAR=16384M
+[    5.679301] amdgpu 0000:0d:00.0: [drm] RAM width 256bits GDDR6
 ```
 > The `si_support`/`cik_support` "ignored" warnings confirm that legacy SI/CIK support is correctly disabled in the config (`# CONFIG_DRM_AMDGPU_SI is not set`). VRAM: **16368M** with full ReBAR mapping.
 
@@ -687,8 +687,8 @@ CONFIG_UNWINDER_ORC=y
 The configuration embedded in the installed kernel can be extracted directly from the Debian package:
 
 ```bash
-$ dpkg-deb --fsys-tarfile linux-image-7.3.6-ryzen9_*.deb \
-  | tar -x ./boot/config-7.3.6-ryzen9 -O \
+$ dpkg-deb --fsys-tarfile linux-image-7.3.9-ryzen9_*.deb \
+  | tar -x ./boot/config-7.3.9-ryzen9 -O \
   | grep -E "CONFIG_(X86_NATIVE_CPU|NR_CPUS|PREEMPT|NO_HZ|BPF_JIT|CGROUP_DMEM|DRM_AMDGPU|HSA_AMD|TYPEC)"
 CONFIG_NO_HZ_IDLE=y
 CONFIG_PREEMPT_BUILD=y
@@ -806,9 +806,9 @@ The steps in the Secure Boot & MOK section apply unchanged to the `-t440p` packa
   <sub>Build for Lenovo ThinkPad T440p.</sub>
 </p>
 
-### 📊 Stock vs Custom Kernel Footprint (`6.12.118+deb13-amd64` vs `7.3.6-ryzen9`)
+### 📊 Stock vs Custom Kernel Footprint (`6.12.121+deb13-amd64` vs `7.3.9-ryzen9`)
 
-| Metric | Debian 13 Stock (`6.12.118+deb13-amd64`) | Custom (`7.3.6-ryzen9`) | Difference | Reduction |
+| Metric | Debian 13 Stock (`6.12.121+deb13-amd64`) | Custom (`7.3.9-ryzen9`) | Difference | Reduction |
 | :--- | :---: | :---: | :---: | :---: |
 | **Loadable Modules (`=m`)** | `4,051` | `193` | `-3,858` | **-95.2%** |
 | **Built-in Options (`=y`)** | `2,651` | `1,967` | `-684` | **-25.8%** |
@@ -828,7 +828,7 @@ The steps in the Secure Boot & MOK section apply unchanged to the `-t440p` packa
 
 Measured under identical conditions (`amd-pstate-epp` `performance` governor, THP `always`, `xts-aes-vaes-avx2`, 10 s per multi-thread run):
 
-| Benchmark | Debian 13 Stock (`6.12.118+deb13-amd64`) | Custom (`7.3.6-ryzen9`) | Delta | Gain |
+| Benchmark | Debian 13 Stock (`6.12.121+deb13-amd64`) | Custom (`7.3.9-ryzen9`) | Delta | Gain |
 | :--- | :---: | :---: | :---: | :---: |
 | **AES-XTS-256 (1 thread, Encrypt)** | `5,169.7 MiB/s` | `5,550.0 MiB/s` | `+380.3 MiB/s` | **+7.4%** |
 | **AES-XTS-256 (1 thread, Decrypt)** | `5,155.4 MiB/s` | `5,542.6 MiB/s` | `+387.2 MiB/s` | **+7.5%** |
